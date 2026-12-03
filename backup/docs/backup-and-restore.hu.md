@@ -4,8 +4,8 @@
 
 **Állapot (2026-12-03):**
 - 1. fázis (kézi próba, visszaállítási ellenőrzés): kész.
-- 2. fázis: kész. Az ütemezett mentés, a második lemezre másolás, az Uptime Kuma riasztás, a havi automatikus visszaállítási teszt és a gazdagép konfigurációjának mentése működik.
-- Még hátravan: napi összefoglaló Discord boton keresztül, és a vendégek költöztetése az NVMe poolra. A külső helyre kerülő mentés külön téma.
+- 2. fázis: kész. Az ütemezett mentés, a második lemezre másolás, az Uptime Kuma riasztás és a gazdagép konfigurációjának mentése működik. A visszaállítást kézzel ellenőriztük (1. fázis).
+- Még hátravan: a havi automatikus visszaállítási teszt, napi összefoglaló Discord boton keresztül, és a vendégek költöztetése az NVMe poolra. A külső helyre kerülő mentés külön téma.
 
 ## Tartalom
 
@@ -240,7 +240,7 @@ Minden snapshotnál figyelmeztetés jelezte, hogy a `local-lvm` thin pool túl v
 - [x] Független másolat a második HDD-re (`rsync` minden mentés után)
 - [x] Riasztás Uptime Kuma push monitorral (hiba, elmaradt futás, helyreállás)
 - [x] A megőrzés méretezése a valós éjszakai archívumméretek alapján
-- [x] Havi automatikus visszaállítási teszt (systemd timer): előzetes ellenőrzések, zárolófájl, visszaállítás elszigetelt azonosítóra, működési ellenőrzés, csak a saját tesztvendég eltakarítása
+- [ ] Havi automatikus visszaállítási teszt (systemd timer): előzetes ellenőrzések, zárolófájl, visszaállítás elszigetelt azonosítóra, működési ellenőrzés, csak a saját tesztvendég eltakarítása
 - [ ] Napi összefoglaló a Discord info-csatornájába a tervezett Discord bottal
 - [x] Külön mentés a gazdagép konfigurációjáról (`/etc/pve`, hálózat, `/etc/fstab`, saját szkriptek)
 - [ ] Titkosított, külső helyre (off-site) kerülő mentés a felhőben futó alkalmazás adatbázisáról és fájltárolójáról (`pg_dump` + `rclone crypt`): külön téma, [TuData Supabase-mentés](tudata-supabase-backup.hu.md) (scriptek tesztelve, élesítés hátravan)

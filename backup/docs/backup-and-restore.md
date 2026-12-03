@@ -4,8 +4,8 @@
 
 **Status (2026-12-03):**
 - Phase 1 (manual trial, restore verification): done.
-- Phase 2: done. The scheduled job, the copy to a second disk, Uptime Kuma alerting and the host configuration backup are in place. Restores were verified by hand (phase 1).
-- Still open: the automated weekly restore test, a daily summary through a Discord bot, and migrating guests to the NVMe pool. The off-site backup is a separate topic.
+- Phase 2: done. The scheduled job, the copy to a second disk, Uptime Kuma alerting, the host configuration backup and the automated weekly restore test (first run 2026-12-03) are in place.
+- Still open: a daily summary through a Discord bot, and migrating guests to the NVMe pool. The off-site backup is a separate topic.
 
 ## Contents
 
@@ -226,7 +226,21 @@ systemctl start pve-restore-test.service && journalctl -u pve-restore-test -n 30
 systemctl enable --now pve-restore-test.timer
 ```
 
-The script was checked with `shellcheck` and run against stub `pct`/`pvesm` commands (success path, and a checksum mismatch that fails and still removes the test guest). **First real run on the host: to do.**
+The script was checked with `shellcheck` and run against stub `pct`/`pvesm` commands (success path, and a checksum mismatch that fails and still removes the test guest).
+
+**First real run on the host (2026-12-03), guest 115:**
+
+| Check | Result |
+|---|---|
+| Restore to 9115 | ✅ 28 s |
+| Boot | ✅ `systemctl is-system-running` = `running` |
+| Config checksum vs. live | ✅ identical |
+| `/opt/fivem-server` file count | ✅ 34 253 restored vs. 34 252 live |
+| Docker containers | ✅ same 4 names, 1 of 4 running (no network, see below) |
+| Cleanup | ✅ 9115 stopped and destroyed, nothing left behind |
+| Whole run | about 1.5 minutes, then the weekly timer was enabled |
+
+**Open point:** only 1 of the 4 Docker containers was running when checked. The test guest has no network and the check waits only 10 s after boot, so the running count is reported but not judged. A later version could give the test guest an isolated bridge with no uplink and wait for container health checks.
 
 ## Problems hit and how they were solved
 
@@ -273,7 +287,7 @@ Each snapshot showed that the `local-lvm` thin pool is over-committed (294 GiB o
 - [x] Independent copy to the second HDD (`rsync` after each job)
 - [x] Alerting through an Uptime Kuma push monitor (failure, missing run, recovery)
 - [x] Size the retention from the real nightly archive sizes
-- [ ] Automated weekly restore test (systemd timer): pre-flight checks, lock file, restore to an isolated ID, health check, cleanup of only its own test guest
+- [x] Automated weekly restore test (systemd timer): pre-flight checks, lock file, restore to an isolated ID, health check, cleanup of only its own test guest
 - [ ] Daily summary to the Discord info channel through the planned Discord bot
 - [x] Separate backup of the host configuration (`/etc/pve`, network, `/etc/fstab`, custom scripts)
 - [ ] Off-site, encrypted backup of the externally hosted application database and object storage (`pg_dump` + `rclone crypt`): separate topic, [TuData Supabase backup](tudata-supabase-backup.md) (scripts tested, deployment pending)

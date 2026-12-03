@@ -4,8 +4,8 @@
 
 **Állapot (2026-12-03):**
 - 1. fázis (kézi próba, visszaállítási ellenőrzés): kész.
-- 2. fázis: kész. Az ütemezett mentés, a második lemezre másolás, az Uptime Kuma riasztás és a gazdagép konfigurációjának mentése működik. A visszaállítást kézzel ellenőriztük (1. fázis).
-- Még hátravan: a heti automatikus visszaállítási teszt, napi összefoglaló Discord boton keresztül, és a vendégek költöztetése az NVMe poolra. A külső helyre kerülő mentés külön téma.
+- 2. fázis: kész. Az ütemezett mentés, a második lemezre másolás, az Uptime Kuma riasztás, a gazdagép konfigurációjának mentése és a heti automatikus visszaállítási teszt (első futás: 2026-12-03) működik.
+- Még hátravan: napi összefoglaló Discord boton keresztül, és a vendégek költöztetése az NVMe poolra. A külső helyre kerülő mentés külön téma.
 
 ## Tartalom
 
@@ -226,7 +226,21 @@ systemctl start pve-restore-test.service && journalctl -u pve-restore-test -n 30
 systemctl enable --now pve-restore-test.timer
 ```
 
-A scriptet `shellcheck`-kel ellenőriztük, és helyettesítő `pct`/`pvesm` parancsokkal lefuttattuk (sikeres eset, illetve egy ellenőrzőösszeg-eltérés, ami hibát jelez, és a tesztvendéget így is törli). **Az első valódi futás a hoston: hátravan.**
+A scriptet `shellcheck`-kel ellenőriztük, és helyettesítő `pct`/`pvesm` parancsokkal lefuttattuk (sikeres eset, illetve egy ellenőrzőösszeg-eltérés, ami hibát jelez, és a tesztvendéget így is törli).
+
+**Első valódi futás a hoston (2026-12-03), 115-ös vendég:**
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| Visszaállítás a 9115-re | ✅ 28 mp |
+| Indulás | ✅ `systemctl is-system-running` = `running` |
+| Konfiguráció ellenőrzőösszege az élőhöz képest | ✅ azonos |
+| `/opt/fivem-server` fájlszáma | ✅ 34 253 visszaállítva, 34 252 élő |
+| Docker-konténerek | ✅ ugyanaz a 4 név, ebből 1 fut (nincs hálózat, lásd lent) |
+| Takarítás | ✅ a 9115 leállítva és törölve, semmi nem maradt bent |
+| Teljes futás | kb. 1,5 perc, utána a heti időzítő bekapcsolva |
+
+**Nyitott kérdés:** az ellenőrzéskor a 4 Docker-konténerből csak 1 futott. A tesztvendégnek nincs hálózata, és az ellenőrzés indulás után csak 10 mp-et vár, ezért a futók számát a script jelenti, de nem értékeli. Egy későbbi változat adhatna a tesztvendégnek egy kifelé nem kapcsolódó, elszigetelt bridge-et, és megvárhatná a konténerek health checkjeit.
 
 ## Felmerült problémák és megoldásuk
 
@@ -273,7 +287,7 @@ Minden snapshotnál figyelmeztetés jelezte, hogy a `local-lvm` thin pool túl v
 - [x] Független másolat a második HDD-re (`rsync` minden mentés után)
 - [x] Riasztás Uptime Kuma push monitorral (hiba, elmaradt futás, helyreállás)
 - [x] A megőrzés méretezése a valós éjszakai archívumméretek alapján
-- [ ] Heti automatikus visszaállítási teszt (systemd timer): előzetes ellenőrzések, zárolófájl, visszaállítás elszigetelt azonosítóra, működési ellenőrzés, csak a saját tesztvendég eltakarítása
+- [x] Heti automatikus visszaállítási teszt (systemd timer): előzetes ellenőrzések, zárolófájl, visszaállítás elszigetelt azonosítóra, működési ellenőrzés, csak a saját tesztvendég eltakarítása
 - [ ] Napi összefoglaló a Discord info-csatornájába a tervezett Discord bottal
 - [x] Külön mentés a gazdagép konfigurációjáról (`/etc/pve`, hálózat, `/etc/fstab`, saját szkriptek)
 - [ ] Titkosított, külső helyre (off-site) kerülő mentés a felhőben futó alkalmazás adatbázisáról és fájltárolójáról (`pg_dump` + `rclone crypt`): külön téma, [TuData Supabase-mentés](tudata-supabase-backup.hu.md) (scriptek tesztelve, élesítés hátravan)

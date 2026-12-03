@@ -1,0 +1,15 @@
+[Unit]
+Description=TuData restore test from Google Drive into a throw-away PostgreSQL
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tudata-backup/tudata-restore-test.sh
+ExecStopPost=/opt/tudata-backup/tudata-restore-test.sh stop-post
+TimeoutStartSec=1h
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes

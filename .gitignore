@@ -1,0 +1,4 @@
+# Real secrets never go into this repository; only *.example files do.
+*.env
+rclone.conf
+!*.example

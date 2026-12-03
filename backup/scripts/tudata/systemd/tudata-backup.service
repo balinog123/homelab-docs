@@ -1,0 +1,16 @@
+[Unit]
+Description=TuData (Supabase) encrypted off-site backup to Google Drive
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tudata-backup/tudata-backup.sh
+# Reports what the script itself could not (timeout, kill, crash before fail()).
+ExecStopPost=/opt/tudata-backup/tudata-backup.sh stop-post
+TimeoutStartSec=2h
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes

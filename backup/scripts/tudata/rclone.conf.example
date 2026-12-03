@@ -1,0 +1,33 @@
+# /root/.config/rclone/rclone.conf  ->  chmod 600.
+# Holds no passwords or keys (those come from /etc/tudata-backup.env as
+# RCLONE_CONFIG_<REMOTE>_<OPTION>), only the Drive OAuth client and token,
+# which rclone must be able to rewrite when it refreshes the token.
+
+[gdrive]
+type = drive
+client_id = <own-client-id>.apps.googleusercontent.com
+client_secret = <own-client-secret>
+# Only files created by this OAuth client are visible to it.
+scope = drive.file
+token = {"access_token":"...","token_type":"Bearer","refresh_token":"...","expiry":"..."}
+
+[gcrypt]
+type = crypt
+remote = gdrive:tudata-backup
+filename_encryption = standard
+directory_name_encryption = true
+
+[lcrypt]
+type = crypt
+remote = /var/backups/tudata/enc
+filename_encryption = standard
+directory_name_encryption = true
+
+[supabase]
+type = s3
+provider = Other
+endpoint = https://<project-ref>.storage.supabase.co/storage/v1/s3
+region = <project-region>
+force_path_style = true
+# Read-only use: never try to create the bucket.
+no_check_bucket = true

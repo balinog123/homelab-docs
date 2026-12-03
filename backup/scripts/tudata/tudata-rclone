@@ -1,0 +1,9 @@
+#!/bin/sh
+# rclone with the TuData backup secrets loaded, for manual inspection and restores:
+#   tudata-rclone lsf gcrypt:db/daily
+#   tudata-rclone copy gcrypt:db/daily/tudata-20261127-031502.dump /root/restore/
+set -a
+# shellcheck disable=SC1091
+. /etc/tudata-backup.env
+set +a
+exec rclone "$@"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly TuData restore test, Sunday 06:00-06:15
+
+[Timer]
+OnCalendar=Sun *-*-* 06:00:00
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

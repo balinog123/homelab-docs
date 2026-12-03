@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily TuData (Supabase) backup, 03:00-03:30
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=30min
+# Run at boot if the LXC was down at the scheduled time.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

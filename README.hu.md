@@ -23,7 +23,7 @@ Jegyzetek és runbookok egy egynode-os Proxmox VE homelab üzemeltetéséből. M
 
 | Téma | Állapot | Összefoglaló |
 |---|---|---|
-| [Mentés és ellenőrzött visszaállítás](backup/docs/backup-and-restore.hu.md) | 🟡 2. fázis folyamatban | Éjszakai `vzdump` 9 konténerről védett HDD-célra, második példány egy másik lemezen, Uptime Kuma riasztás, és egy elszigetelt azonosítón ellenőrzőösszeggel és szolgáltatásellenőrzéssel tesztelt visszaállítás |
+| [Mentés és ellenőrzött visszaállítás](backup/docs/backup-and-restore.hu.md) | ✅ 2. fázis kész | Éjszakai `vzdump` 9 konténerről védett HDD-célra, második példány egy másik lemezen, Uptime Kuma riasztás, és egy elszigetelt azonosítón ellenőrzőösszeggel és szolgáltatásellenőrzéssel tesztelt visszaállítás |
 | [TuData (Supabase) külső mentés](backup/docs/tudata-supabase-backup.hu.md) | 🟡 Scriptek tesztelve, élesítés hátravan | Napi `pg_dump` + a `notes` bucket inkrementális szinkronja, `rclone crypt` Google Drive-ra és titkosított helyi példány, 14 napi + 8 heti, a törölt rajzok dátumozott history-ban, heti automatikus visszaállítási próba a Drive-ról, egress-figyelés a Free csomaghoz |
 
 ## Kiemelések

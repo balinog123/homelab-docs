@@ -23,7 +23,7 @@ Notes and runbooks from running a single-node Proxmox VE homelab. Each topic rec
 
 | Topic | Status | Summary |
 |---|---|---|
-| [Backup & verified restore](backup/docs/backup-and-restore.md) | 🟡 Phase 2 in progress | Nightly `vzdump` of 9 containers to a guarded HDD target, a second copy on another disk, Uptime Kuma alerting, and a restore tested on an isolated ID with checksum and service-health checks |
+| [Backup & verified restore](backup/docs/backup-and-restore.md) | ✅ Phase 2 done | Nightly `vzdump` of 9 containers to a guarded HDD target, a second copy on another disk, Uptime Kuma alerting, and a restore tested on an isolated ID with checksum and service-health checks |
 | [TuData (Supabase) off-site backup](backup/docs/tudata-supabase-backup.md) | 🟡 Scripts tested, deployment pending | Daily `pg_dump` + incremental `notes` bucket sync, `rclone crypt` to Google Drive and an encrypted local copy, 14 daily + 8 weekly, deleted drawings kept in dated history, weekly automatic restore test from Drive, egress tracking for the Free plan |
 
 ## Highlights

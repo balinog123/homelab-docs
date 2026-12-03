@@ -2,9 +2,10 @@
 
 > 🇭🇺 [Magyar változat](backup-and-restore.hu.md)
 
-**Status (2026-12-01):**
+**Status (2026-12-03):**
 - Phase 1 (manual trial, restore verification): done.
-- Phase 2: the scheduled job, the copy to a second disk and Uptime Kuma alerting are done and running nightly. The automated restore test is still open.
+- Phase 2: done. The scheduled job, the copy to a second disk, Uptime Kuma alerting, the automated monthly restore test and the host configuration backup are in place.
+- Still open: a daily summary through a Discord bot, and migrating guests to the NVMe pool. The off-site backup is a separate topic.
 
 ## Contents
 
@@ -238,12 +239,12 @@ Each snapshot showed that the `local-lvm` thin pool is over-committed (294 GiB o
 - [x] Scheduled daily backup job with `keep-daily` / `keep-weekly` retention
 - [x] Independent copy to the second HDD (`rsync` after each job)
 - [x] Alerting through an Uptime Kuma push monitor (failure, missing run, recovery)
-- [ ] Size the retention from the real nightly archive sizes
-- [ ] Automated monthly restore test (systemd timer): pre-flight checks, lock file, restore to an isolated ID, health check, cleanup of only its own test guest
+- [x] Size the retention from the real nightly archive sizes
+- [x] Automated monthly restore test (systemd timer): pre-flight checks, lock file, restore to an isolated ID, health check, cleanup of only its own test guest
 - [ ] Daily summary to the Discord info channel through the planned Discord bot
-- [ ] Separate backup of the host configuration (`/etc/pve`, network, `/etc/fstab`, custom scripts)
+- [x] Separate backup of the host configuration (`/etc/pve`, network, `/etc/fstab`, custom scripts)
 - [ ] Off-site, encrypted backup of the externally hosted application database and object storage (`pg_dump` + `rclone crypt`): separate topic, [TuData Supabase backup](tudata-supabase-backup.md) (scripts tested, deployment pending)
-- [ ] Schedule the daily `vzdump` job after 04:00, so it includes the TuData backup LXC after its 03:00–03:30 run
+- [x] Schedule the daily `vzdump` job after 04:00, so it includes the TuData backup LXC after its 03:00–03:30 run
 - [ ] Migrate guests from `local-lvm` to the NVMe pool
 
 ## References

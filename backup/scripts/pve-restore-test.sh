@@ -21,7 +21,7 @@ ENV_FILE="${ENV_FILE:-/etc/pve-restore-test.env}"
 
 DISCORD_INFO_WEBHOOK="${DISCORD_INFO_WEBHOOK:-}"
 DISCORD_ALERT_WEBHOOK="${DISCORD_ALERT_WEBHOOK:-}"
-KUMA_PUSH_URL="${KUMA_RESTORE_PUSH_URL:-}"          # own monitor, heartbeat ~32 days
+KUMA_PUSH_URL="${KUMA_RESTORE_PUSH_URL:-}"          # own monitor, heartbeat 8 days
 DUMP_DIR="${DUMP_DIR:-/mnt/disk1/pve-backup/dump}"
 DUMP_MOUNT="${DUMP_MOUNT:-/mnt/disk1}"
 TARGET_STORAGE="${TARGET_STORAGE:-nvme-data}"

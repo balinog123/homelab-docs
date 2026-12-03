@@ -1,5 +1,5 @@
 [Unit]
-Description=Monthly restore test of the nightly vzdump backups
+Description=Weekly restore test of the nightly vzdump backups
 After=local-fs.target pve-cluster.service
 
 [Service]

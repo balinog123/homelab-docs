@@ -5,7 +5,7 @@
 **Állapot (2026-12-03):**
 - 1. fázis (kézi próba, visszaállítási ellenőrzés): kész.
 - 2. fázis: kész. Az ütemezett mentés, a második lemezre másolás, az Uptime Kuma riasztás és a gazdagép konfigurációjának mentése működik. A visszaállítást kézzel ellenőriztük (1. fázis).
-- Még hátravan: a havi automatikus visszaállítási teszt, napi összefoglaló Discord boton keresztül, és a vendégek költöztetése az NVMe poolra. A külső helyre kerülő mentés külön téma.
+- Még hátravan: a heti automatikus visszaállítási teszt, napi összefoglaló Discord boton keresztül, és a vendégek költöztetése az NVMe poolra. A külső helyre kerülő mentés külön téma.
 
 ## Tartalom
 
@@ -197,7 +197,7 @@ vzdump 115 --storage backup-disk1 --mode snapshot --compress zstd \
 
 ### Automatikus visszaállítási teszt
 
-A [`../scripts/pve-restore-test.sh`](../scripts/pve-restore-test.sh) ütemezetten megismétli a [kézi visszaállítási ellenőrzést](#3-visszaállítás-egy-elszigetelt-tesztazonosítóra), havonta egyszer, 1-jén, az éjszakai mentés után ([service](../scripts/systemd/pve-restore-test.service), [timer](../scripts/systemd/pve-restore-test.timer)).
+A [`../scripts/pve-restore-test.sh`](../scripts/pve-restore-test.sh) ütemezetten megismétli a [kézi visszaállítási ellenőrzést](#3-visszaállítás-egy-elszigetelt-tesztazonosítóra), minden vasárnap, az éjszakai mentés után ([service](../scripts/systemd/pve-restore-test.service), [timer](../scripts/systemd/pve-restore-test.timer)).
 
 | Lépés | Mit ellenőriz | Mikor hibázik |
 |---|---|---|
@@ -215,7 +215,7 @@ A [`../scripts/pve-restore-test.sh`](../scripts/pve-restore-test.sh) ütemezette
 
 **Miért kell a címke:** a script csak `restoretest` címkéjű vendéget töröl. Egy valódi vendég, amelyik véletlenül 9xxx azonosítót kapott, sosem törlődik.
 
-Az eredmény egy **külön** Uptime Kuma push monitorra megy (heartbeat 32 nap, minden hibánál újraértesít), és opcionálisan Discordra. Beállítások: [`pve-restore-test.env.example`](../scripts/pve-restore-test.env.example).
+Az eredmény egy **külön** Uptime Kuma push monitorra megy (heartbeat 8 nap, minden hibánál újraértesít), és opcionálisan Discordra. **Miért heti és nem havi:** az Uptime Kuma nagyjából 24 napnál hosszabb heartbeat-intervallumot nem fogad el, így egy havi futásnál nem lehetne riasztani, ha elmarad. Egy kis vendég egy percen belül visszaáll, ezért a heti futás alig kerül valamibe. Beállítások: [`pve-restore-test.env.example`](../scripts/pve-restore-test.env.example).
 
 ```bash
 install -m 755 pve-restore-test.sh /usr/local/bin/
@@ -273,7 +273,7 @@ Minden snapshotnál figyelmeztetés jelezte, hogy a `local-lvm` thin pool túl v
 - [x] Független másolat a második HDD-re (`rsync` minden mentés után)
 - [x] Riasztás Uptime Kuma push monitorral (hiba, elmaradt futás, helyreállás)
 - [x] A megőrzés méretezése a valós éjszakai archívumméretek alapján
-- [ ] Havi automatikus visszaállítási teszt (systemd timer): előzetes ellenőrzések, zárolófájl, visszaállítás elszigetelt azonosítóra, működési ellenőrzés, csak a saját tesztvendég eltakarítása
+- [ ] Heti automatikus visszaállítási teszt (systemd timer): előzetes ellenőrzések, zárolófájl, visszaállítás elszigetelt azonosítóra, működési ellenőrzés, csak a saját tesztvendég eltakarítása
 - [ ] Napi összefoglaló a Discord info-csatornájába a tervezett Discord bottal
 - [x] Külön mentés a gazdagép konfigurációjáról (`/etc/pve`, hálózat, `/etc/fstab`, saját szkriptek)
 - [ ] Titkosított, külső helyre (off-site) kerülő mentés a felhőben futó alkalmazás adatbázisáról és fájltárolójáról (`pg_dump` + `rclone crypt`): külön téma, [TuData Supabase-mentés](tudata-supabase-backup.hu.md) (scriptek tesztelve, élesítés hátravan)

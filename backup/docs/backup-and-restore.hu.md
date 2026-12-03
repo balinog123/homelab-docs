@@ -195,6 +195,39 @@ vzdump 115 --storage backup-disk1 --mode snapshot --compress zstd \
 | Másolat a 2. lemezen | ✅ archívum és napló, a megőrzési szabály lefutott |
 | Uptime Kuma | ✅ a push megérkezett, a helyreállási értesítés kiment Discordra |
 
+### Automatikus visszaállítási teszt
+
+A [`../scripts/pve-restore-test.sh`](../scripts/pve-restore-test.sh) ütemezetten megismétli a [kézi visszaállítási ellenőrzést](#3-visszaállítás-egy-elszigetelt-tesztazonosítóra), havonta egyszer, 1-jén, az éjszakai mentés után ([service](../scripts/systemd/pve-restore-test.service), [timer](../scripts/systemd/pve-restore-test.timer)).
+
+| Lépés | Mit ellenőriz | Mikor hibázik |
+|---|---|---|
+| Előzetes ellenőrzés | zárolófájl, az 1. lemez csatolva, a céltároló aktív, nem fut `vzdump` | ha bármelyik nem teljesül |
+| Archívum | a `RESTORE_GUESTS` minden vendégének legújabb archívuma, majd `zstd -t` | 36 óránál régebbi, vagy sérült |
+| Visszaállítás | `pct restore` a `9000 + vendégazonosító` tesztazonosítóra a `nvme-data` tárolón, `restoretest` címkével | visszaállítási hiba |
+| Elszigetelés | minden `netN` és `mpN` sor törlődik az első indítás előtt | ha valamelyik megmaradt |
+| Indulás | `systemctl is-system-running` 60 másodpercen belül | nem `running` (a `degraded` csak figyelmeztetés) |
+| Ellenőrzőösszeg | a `CHECK_FILES_<id>` fájlok az élő vendéghez képest | eltér, kivéve ha az élő fájl a mentés után változott |
+| Fájlszám | a `CHECK_DIRS_<id>` mappák az élő vendéghez képest | több mint 5% hiányzik |
+| Docker | a konténerek nevei az élő vendéghez képest | eltérő a halmaz (a futók számát csak jelenti) |
+| Takarítás | leállítás és `pct destroy --purge` | `restoretest` címke nélküli vendéghez soha nem nyúl |
+
+**Miért törlődnek a bind mountok is:** az egyik konténerbe a médiapool bind mountként van csatolva. Egy visszaállított példány ezzel a csatolással a valódi médiafájlokon indítaná el a szolgáltatásait.
+
+**Miért kell a címke:** a script csak `restoretest` címkéjű vendéget töröl. Egy valódi vendég, amelyik véletlenül 9xxx azonosítót kapott, sosem törlődik.
+
+Az eredmény egy **külön** Uptime Kuma push monitorra megy (heartbeat 32 nap, minden hibánál újraértesít), és opcionálisan Discordra. Beállítások: [`pve-restore-test.env.example`](../scripts/pve-restore-test.env.example).
+
+```bash
+install -m 755 pve-restore-test.sh /usr/local/bin/
+install -m 600 pve-restore-test.env.example /etc/pve-restore-test.env   # utána kitölteni
+cp systemd/pve-restore-test.{service,timer} /etc/systemd/system/
+systemctl daemon-reload
+systemctl start pve-restore-test.service && journalctl -u pve-restore-test -n 30 --no-pager
+systemctl enable --now pve-restore-test.timer
+```
+
+A scriptet `shellcheck`-kel ellenőriztük, és helyettesítő `pct`/`pvesm` parancsokkal lefuttattuk (sikeres eset, illetve egy ellenőrzőösszeg-eltérés, ami hibát jelez, és a tesztvendéget így is törli). **Az első valódi futás a hoston: hátravan.**
+
 ## Felmerült problémák és megoldásuk
 
 ### 1. Permission denied unprivileged konténer mentésekor

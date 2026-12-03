@@ -1,0 +1,10 @@
+[Unit]
+Description=Monthly restore test of the nightly vzdump backups
+After=local-fs.target pve-cluster.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/pve-restore-test.sh
+TimeoutStartSec=2h
+Nice=10
+IOSchedulingClass=idle

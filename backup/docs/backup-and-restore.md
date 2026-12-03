@@ -195,6 +195,39 @@ vzdump 115 --storage backup-disk1 --mode snapshot --compress zstd \
 | Copy on disk 2 | ✅ archive + log, retention applied |
 | Uptime Kuma | ✅ push received, recovery notification delivered to Discord |
 
+### Automated restore test
+
+[`../scripts/pve-restore-test.sh`](../scripts/pve-restore-test.sh) repeats the [manual restore check](#3-restore-to-an-isolated-test-id) on a schedule, once a month on the 1st, after the nightly job ([service](../scripts/systemd/pve-restore-test.service), [timer](../scripts/systemd/pve-restore-test.timer)).
+
+| Step | What it checks | Fails when |
+|---|---|---|
+| Pre-flight | lock file, disk 1 mounted, target storage active, no `vzdump` running | any of these is not true |
+| Archive | newest archive of each guest in `RESTORE_GUESTS`, then `zstd -t` | older than 36 h, or corrupt |
+| Restore | `pct restore` to test ID `9000 + guest ID` on `nvme-data`, tagged `restoretest` | restore error |
+| Isolation | every `netN` and `mpN` line is removed before the first start | one is still there |
+| Boot | `systemctl is-system-running` within 60 s | not `running` (`degraded` is only a warning) |
+| Checksums | `CHECK_FILES_<id>` against the live guest | different, unless the live file changed after the backup |
+| File counts | `CHECK_DIRS_<id>` against the live guest | more than 5 % missing |
+| Docker | container names against the live guest | different set (running count is only reported) |
+| Cleanup | stop and `pct destroy --purge` | the test guest has no `restoretest` tag: it is never touched |
+
+**Why bind mounts are removed too:** one container has the media pool as a bind mount. A restored copy with that mount would start its services against the real media files.
+
+**Why the tag:** the script only destroys a guest that carries `restoretest`. A real guest that happens to use a 9xxx ID is never deleted.
+
+Results go to a **separate** Uptime Kuma push monitor (heartbeat 32 days, resend on every down) and optionally to Discord. Settings: [`pve-restore-test.env.example`](../scripts/pve-restore-test.env.example).
+
+```bash
+install -m 755 pve-restore-test.sh /usr/local/bin/
+install -m 600 pve-restore-test.env.example /etc/pve-restore-test.env   # then fill in
+cp systemd/pve-restore-test.{service,timer} /etc/systemd/system/
+systemctl daemon-reload
+systemctl start pve-restore-test.service && journalctl -u pve-restore-test -n 30 --no-pager
+systemctl enable --now pve-restore-test.timer
+```
+
+The script was checked with `shellcheck` and run against stub `pct`/`pvesm` commands (success path, and a checksum mismatch that fails and still removes the test guest). **First real run on the host: to do.**
+
 ## Problems hit and how they were solved
 
 ### 1. Permission denied when backing up an unprivileged container

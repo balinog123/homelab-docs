@@ -1,0 +1,11 @@
+[Unit]
+Description=Monthly restore test, 1st day of the month 07:00-07:30
+
+[Timer]
+# After the 04:00 backup job, which takes 15-40 minutes.
+OnCalendar=*-*-01 07:00:00
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
